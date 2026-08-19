@@ -19,10 +19,10 @@ Aqui é a mão na massa no terminal.
 - [[Como instalar Git e Clonar Repositórios no Linux]]
 - [[Como instalar o Kitty]]
 - [[Monitoramento de Saúde de Discos (Linux Mint)]]
-- [[🛠️ Instalação e Uso do Cockpit no (Base Debian)]]
+- [[Instalação e Uso do Cockpit no (Base Debian)]]
 - [[Como Instalar SSH]]
 
 ## 📚 Parte Teórica
 A base teórica pra você deixar de ser apenas um "apertador de botão".
 - [[Comandos LINUX]]
-- [[Shell, Kernel, Terminal e por ai vai]]
+- [[Shell, Kernel, Terminal]]

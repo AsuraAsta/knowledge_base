@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "Linux.md",
+                "file": "Como instalar Git e Clonar Repositórios no Linux.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "Linux"
+              "title": "Como instalar Git e Clonar Repositórios no Linux"
             }
           }
         ]
@@ -190,10 +190,11 @@
   },
   "active": "cf95bee15c3204a8",
   "lastOpenFiles": [
-    "Comandos LINUX.md",
     "Linux.md",
+    "Instalação e Uso do Cockpit no (Base Debian).md",
+    "Shell, Kernel, Terminal.md",
+    "Comandos LINUX.md",
     "Como Instalar SSH.md",
-    "🛠️ Instalação e Uso do Cockpit no (Base Debian).md",
     "Monitoramento de Saúde de Discos (Linux Mint).md",
     "Como instalar o Kitty.md",
     "Como instalar Git e Clonar Repositórios no Linux.md",
