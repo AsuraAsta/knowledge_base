@@ -1,0 +1,1 @@
+Cabo direto e crossouver - Como era usado antes e pq parou de usar
