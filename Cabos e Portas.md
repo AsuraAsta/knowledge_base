@@ -1,1211 +1,492 @@
-🔌 [[Revisão]]
+# 🌐 Cabos e Portas de Rede — Fundamentos de Infraestrutura
+
+> [!info] Escopo deste documento
+> Consolidação teórica e prática sobre meios físicos de transmissão (cabeamento) e portas de rede, cobrindo camada física (Porta Física), camada de enlace (Cabeamento) e camada de transporte (Portas Lógicas TCP/UDP).
+
+---
+
+## 📌 Fase 1 — Cabeamento de Rede
+
+### Conceito
+
+O cabo de rede constitui o meio físico responsável pelo transporte do sinal (elétrico ou óptico) entre dois pontos da infraestrutura. A escolha inadequada do tipo de cabo compromete diretamente throughput, distância máxima suportada e imunidade a interferência eletromagnética.
+
+### Par Trançado — Classificação por Blindagem
+
+| Sigla | Nome Completo | Blindagem |
+|---|---|---|
+| UTP | Unshielded Twisted Pair | Nenhuma |
+| STP | Shielded Twisted Pair | Malha em cada par |
+| FTP | Foiled Twisted Pair | Folha de alumínio geral |
+| S/FTP | Screened Foiled Twisted Pair | Malha geral + folha por par |
+| SF/UTP | Screened Foiled UTP | Malha + folha geral, sem blindagem individual |
+
+> [!warning] Aterramento de cabos blindados
+> Cabos blindados (STP/FTP) instalados sem aterramento correto no patch panel ou conector transformam a blindagem em uma antena de captação de ruído, degradando o sinal em vez de protegê-lo.
+
+### Par Trançado — Categorias
+
+| Categoria | Velocidade Máxima | Frequência | Distância Máxima | Observação |
+|---|---|---|---|---|
+| Cat3 | 10 Mbps | 16 MHz | 100m | Obsoleto |
+| Cat5 | 100 Mbps | 100 MHz | 100m | Descontinuado |
+| Cat5e | 1 Gbps | 100 MHz | 100m | Padrão mínimo aceitável |
+| Cat6 | 1–10 Gbps | 250 MHz | 100m (1G) / 55m (10G) | Bom custo-benefício |
+| Cat6a | 10 Gbps | 500 MHz | 100m | 10G em distância total |
+| Cat7 | 10 Gbps+ | 600 MHz | 100m | Conector proprietário (GG45/TERA) |
+| Cat7a | 10 Gbps+ | 1000 MHz | 100m | Uso muito específico |
+| Cat8 | 25–40 Gbps | 2000 MHz | 30m | Uso restrito a datacenter |
+
+### Construção do Condutor
+
+| Tipo | Aplicação |
+|---|---|
+| Solid (sólido) | Cabeamento estruturado fixo (dentro de parede/canaleta) |
+| Stranded (multifilar) | Patch cords sujeitos a manuseio constante |
+
+> [!danger] Uso incorreto de cabo Solid
+> Utilizar cabo de condutor sólido como patch cord de mesa provoca ruptura do núcleo de cobre ao longo do tempo devido à flexão constante.
+
+### Cabos de Aplicação Especial
+
+| Cabo | Função |
+|---|---|
+| Crossover | Conexão direta entre dispositivos iguais (hoje suprido por Auto-MDI-X) |
+| Console/Rollover | Acesso à porta de gerência de switches/roteadores via terminal serial |
+| Coaxial (RG-6/RG-59) | Padrões legados 10BASE2/10BASE5; hoje restrito a TV/antena |
+
+### Fibra Óptica
+
+| Tipo | Núcleo | Fonte de Luz | Distância |
+|---|---|---|---|
+| Monomodo (SMF) | ~9 micra | Laser | Dezenas de km |
+| Multimodo (MMF) OM1–OM5 | 50–62.5 micra | LED/VCSEL | Até ~550m (10G) |
+
+**Conectores de fibra:** SC, LC, ST.
+**Transceivers modulares:** SFP, SFP+, QSFP (interface entre sinal óptico e elétrico no equipamento de rede).
+
+### Prática — Verificação de Cabeamento (Debian)
+
+```bash
+# Verificar negociação de link físico (velocidade, duplex, status)
+sudo ethtool enp2s0 | grep -E "Speed|Duplex|Link detected"
+
+# Verificar contadores de erro relacionados a cabeamento/física
+sudo ethtool -S enp2s0 | grep -i err
+```
+
+---
+
+## 📌 Fase 2 — Portas
+
+### Conceito
+
+Porta física corresponde a qualquer interface de conexão tangível em um equipamento de rede, responsável pela terminação do meio físico (cobre ou fibra).
+
+### Tipos de Porta Física
+
+| Porta | Conector | Aplicação |
+|---|---|---|
+| Ethernet (LAN) | RJ45 | Padrão universal em cobre |
+| SFP / SFP+ | Cage modular | Fibra ou cobre de alta velocidade (1G/10G) |
+| QSFP / QSFP+ | Cage modular maior | 40G/100G, núcleo de datacenter |
+| Console | RJ45 (rollover) ou USB | Gerência via terminal serial, fora da rede de dados |
+| Uplink | RJ45 ou SFP | Conexão hierárquica entre switches |
+| PoE | RJ45 | Alimentação elétrica combinada ao tráfego de dados |
 
 
 
-
-# 🌐 Cabos de Rede e Portas de Rede
+# 🔌 Portas de Rede — Físicas e Lógicas no Linux
 
 > [!info]  
-> Este material aborda os fundamentos de **cabos de rede, interfaces Ethernet, conectores, portas, velocidades, duplex, switches, PoE, cabeamento estruturado e troubleshooting**.
-> 
-> O objetivo é construir uma base sólida para atuação em **Suporte N1, Redes, Sysadmin e Cibersegurança**.
+> **Objetivo:** entender a diferença entre portas físicas e portas lógicas, como o Linux processa uma conexão de rede e como investigar interfaces, sockets e processos responsáveis por portas.
 
 ---
 
-# 1. O que é uma rede Ethernet
+## 🧠 1. Conceito — O que são e por que existem?
 
-Quando conectamos um computador a um switch utilizando um cabo de rede:
+Imagine que seu servidor Debian é um **prédio comercial gigantesco**.
 
-```text
-PC ───── cabo ───── Switch
-```
-
-não estamos simplesmente "passando internet pelo fio".
-
-Estamos conectando **interfaces de rede** que utilizam padrões específicos de comunicação.
-
-Podemos representar o processo de forma simplificada:
-
-```text
-Aplicação
-   ↓
-TCP / UDP
-   ↓
-IP
-   ↓
-Ethernet
-   ↓
-Meio físico
-   ↓
-Cabo
-```
-
-O cabo atua no **meio físico**.
-
-A interface de rede é responsável por transformar:
-
-```text
-Dados
-   ↓
-Sinais elétricos
-```
-
-e também:
-
-```text
-Sinais elétricos
-   ↓
-Dados
-```
-
-No modelo OSI, essa comunicação está fortemente relacionada às:
-
-- **Camada 1 — Física**
+- O **endereço IP** é o endereço da rua do prédio.
     
-- **Camada 2 — Enlace**
+- A **porta física** é o ponto físico onde a conexão de rede chega.
     
+- A **porta lógica** identifica para qual serviço ou aplicação os dados devem ser entregues.
+    
+
+Sem essa separação, o sistema receberia dados pela rede sem saber para qual processo deveria encaminhá-los.
 
 ---
 
-# 2. Cabos de rede não são todos iguais
+## 🔌 2. Porta Física
 
-Quando alguém fala:
+A **porta física** é o componente de hardware responsável pela conexão com a rede.
 
-> "É cabo de rede."
+Exemplos:
 
-isso não diz muita coisa.
-
-Existem diferentes:
-
-- categorias;
+- Ethernet RJ45
     
-- velocidades suportadas;
+- SFP/SFP+
     
-- tipos de construção;
+- Interface Wi-Fi
     
-- distâncias máximas;
-    
-- níveis de blindagem;
-    
-- aplicações.
+- Outras interfaces de rede físicas
     
 
-Exemplos comuns:
+Ela está relacionada principalmente às:
 
-|Categoria|Velocidade típica|Distância típica|
-|---|--:|--:|
-|Cat5|100 Mbps|100 m|
-|Cat5e|1 Gbps|100 m|
-|Cat6|1 Gbps / 10 Gbps*|100 m|
-|Cat6A|10 Gbps|100 m|
-|Cat7|10 Gbps+|Depende da implementação|
-|Cat8|25/40 Gbps|Distâncias menores|
+|Camada|Função|
+|---|---|
+|**Camada 1 — Física**|Transmissão de sinais elétricos, ópticos ou radiofrequência|
+|**Camada 2 — Enlace**|Comunicação através de frames e endereçamento MAC|
 
-> [!warning]  
-> O Cat6 pode suportar **10 GbE em distâncias reduzidas**, enquanto o cenário clássico de 10 GbE até 100 metros é associado ao Cat6A.
+A interface pode aparecer no Linux com nomes como:
 
-### Regra prática
-
-```text
-Cat5e → 1 GbE
-Cat6  → Excelente para redes atuais
-         Pode suportar 10 GbE em distâncias menores
-Cat6A → 10 GbE até 100 metros
-Cat8  → Altíssimas velocidades em ambientes específicos
+```bash
+eth0
+enp3s0
+ens18
+wlan0
+wlp2s0
 ```
 
-O número maior da categoria não significa automaticamente que o cabo seja melhor para qualquer situação.
-
-O que importa é:
-
-```text
-Categoria
-+
-Aplicação
-+
-Distância
-+
-Equipamentos
-```
+> [!danger]  
+> Não confunda **interface de rede** com **porta TCP/UDP**. Uma interface como `eth0` é um recurso de rede do sistema associado ao hardware ou a uma interface virtual. Uma porta `22/TCP` é um endpoint lógico utilizado por aplicações.
 
 ---
 
-# 3. Por que os fios são trançados?
+## 🚪 3. Porta Lógica
 
-Os cabos Ethernet de cobre utilizam **pares trançados**.
+A **porta lógica** é um número utilizado pelos protocolos de transporte para identificar o serviço ou aplicação associado a uma conexão.
 
-Estrutura simplificada:
+As portas possuem valores de:
 
-```text
-Par 1 → ~~~~~~~~
-Par 2 → ~~~~~~~~
-Par 3 → ~~~~~~~~
-Par 4 → ~~~~~~~~
-```
+**0 a 65535**
 
-Cada par possui dois condutores trançados entre si.
+Elas operam na:
 
-O trançamento ajuda a reduzir:
+**Camada 4 — Transporte**
 
-- interferência eletromagnética;
+Principalmente através de:
+
+- TCP
     
-- ruído;
-    
-- diafonia (**crosstalk**);
-    
-- interferência entre os próprios pares.
+- UDP
     
 
-Esse conceito é conhecido como:
+Exemplos:
 
-```text
-Twisted Pair
-```
+|Porta|Protocolo/Serviço|Uso comum|
+|--:|---|---|
+|`22`|TCP|SSH|
+|`53`|TCP/UDP|DNS|
+|`80`|TCP|HTTP|
+|`443`|TCP|HTTPS|
+|`3306`|TCP|MySQL/MariaDB|
+|`5432`|TCP|PostgreSQL|
+|`8080`|TCP|Aplicações Web|
 
 ---
 
-# 4. UTP e STP
+## 🏢 4. Analogia
 
-## UTP
-
-**Unshielded Twisted Pair**
-
-É um cabo de par trançado sem blindagem adicional.
-
-Exemplo:
+Podemos representar a comunicação assim:
 
 ```text
-Cat6 UTP
+Internet / Rede
+      │
+      ▼
+┌──────────────────────┐
+│      Servidor        │
+│                      │
+│ IP: 192.168.1.10     │  ← Endereço do prédio
+│                      │
+│ ┌──────────────────┐ │
+│ │ Porta física     │ │  ← Entrada física
+│ │ Ethernet / Wi-Fi │ │
+│ └────────┬─────────┘ │
+│          │            │
+│          ▼            │
+│      Kernel Linux     │
+│          │            │
+│    ┌─────┼─────┐      │
+│    ▼     ▼     ▼      │
+│   :22   :80   :443     │  ← Portas lógicas
+│   SSH   HTTP  HTTPS    │
+└──────────────────────┘
 ```
 
-É extremamente comum em ambientes:
+O IP determina **qual máquina** deve receber o tráfego.
 
-- residenciais;
+A porta determina **qual serviço** dentro daquela máquina deve receber o tráfego.
+
+---
+
+# 🏗️ 5. Arquitetura — Como os dados chegam até o processo?
+
+Considere um cenário onde seu PC Windows 10 acessa um servidor Debian ou Raspberry Pi através de SSH.
+
+O fluxo simplificado é:
+
+```text
+PC Windows
+    │
+    │ Pacote de rede
+    ▼
+Interface física
+    │
+    ▼
+Driver da NIC
+    │
+    ▼
+Kernel Linux
+    │
+    ├── IP de destino
+    │
+    ├── Protocolo TCP
+    │
+    └── Porta de destino: 22
+            │
+            ▼
+      Tabela de sockets
+            │
+            ▼
+          sshd
+            │
+            ▼
+        Sessão SSH
+```
+
+### 🔎 Passo a passo
+
+### 1. A interface recebe o sinal
+
+O hardware da placa de rede recebe o sinal:
+
+- elétrico, no Ethernet;
     
-- empresariais;
+- óptico, em fibra;
     
-- laboratórios;
-    
-- homelabs.
+- radioelétrico, no Wi-Fi.
     
 
----
+### 2. O driver processa o hardware
 
-## STP / FTP e variações
+O **driver da interface de rede** permite que o sistema operacional interaja com a NIC.
 
-Possuem algum tipo de blindagem.
+O hardware entrega os dados ao kernel.
 
-Representação simplificada:
+### 3. O Kernel processa o pacote
 
-```text
-┌──────────────────────────┐
-│ Blindagem                │
-│  ┌────────────────────┐  │
-│  │ Pares trançados    │  │
-│  └────────────────────┘  │
-└──────────────────────────┘
-```
+O kernel analisa as informações do pacote, incluindo o endereço IP de destino.
 
-A blindagem pode ajudar em ambientes com maior interferência eletromagnética.
+Se o pacote for destinado à máquina local, ele continua o processamento.
 
-> [!warning]  
-> Blindagem não é mágica. Uma infraestrutura blindada montada incorretamente pode apresentar problemas de aterramento e interferência.
+### 4. O protocolo de transporte é analisado
 
----
-
-# 5. RJ45 e 8P8C
-
-O conector utilizado em redes Ethernet é popularmente chamado de:
+O kernel identifica se o tráfego utiliza, por exemplo:
 
 ```text
-RJ45
-```
-
-No mercado e no dia a dia técnico, esse termo é extremamente comum.
-
-Tecnicamente, a interface Ethernet mais comum utiliza o conector modular:
-
-```text
-8P8C
-```
-
-Na prática você frequentemente ouvirá:
-
-> "Crimpou o RJ45?"
-
-E todo mundo entenderá o que foi dito.
-
----
-
-# 6. Os 8 fios do cabo Ethernet
-
-Um cabo Ethernet tradicional possui:
-
-```text
-8 condutores
-↓
-4 pares
-```
-
-As cores utilizadas são:
-
-```text
-Branco/Laranja
-Laranja
-
-Branco/Verde
-Verde
-
-Branco/Azul
-Azul
-
-Branco/Marrom
-Marrom
-```
-
-A ordem depende do padrão de pinagem utilizado.
-
-Os dois padrões mais importantes são:
-
-```text
-T568A
-T568B
-```
-
----
-
-# 7. T568A e T568B
-
-Os padrões definem a ordem dos fios no conector.
-
-## T568B
-
-É extremamente utilizado em instalações Ethernet.
-
-|Pino|Cor|
-|--:|---|
-|1|Branco/Laranja|
-|2|Laranja|
-|3|Branco/Verde|
-|4|Azul|
-|5|Branco/Azul|
-|6|Verde|
-|7|Branco/Marrom|
-|8|Marrom|
-
----
-
-## T568A
-
-|Pino|Cor|
-|--:|---|
-|1|Branco/Verde|
-|2|Verde|
-|3|Branco/Laranja|
-|4|Azul|
-|5|Branco/Azul|
-|6|Laranja|
-|7|Branco/Marrom|
-|8|Marrom|
-
----
-
-# 8. Cabo direto e cabo crossover
-
-## Cabo direto
-
-Utiliza o mesmo padrão nas duas extremidades.
-
-Exemplo:
-
-```text
-T568B
-  ↓
-Cabo
-  ↓
-T568B
-```
-
-Ou:
-
-```text
-T568A
-  ↓
-Cabo
-  ↓
-T568A
-```
-
----
-
-## Cabo crossover
-
-Utiliza padrões diferentes nas duas extremidades.
-
-Exemplo:
-
-```text
-T568A
-  ↓
-Cabo
-  ↓
-T568B
-```
-
-Historicamente, isso era usado para conectar equipamentos do mesmo tipo.
-
-Exemplo:
-
-```text
-PC ─── crossover ─── PC
+TCP
 ```
 
 ou:
 
 ```text
-Switch ─── crossover ─── Switch
+UDP
 ```
 
----
-
-# 9. Auto-MDI/MDI-X
-
-Equipamentos modernos normalmente possuem:
-
-```text
-Auto-MDI/MDI-X
-```
-
-Essa tecnologia permite que a interface detecte automaticamente como os pares devem ser tratados.
-
-Por isso, atualmente, normalmente podemos conectar:
-
-```text
-PC ───── cabo comum ───── Switch
-```
-
-sem precisar pensar constantemente em crossover.
-
-> [!info]  
-> O conhecimento sobre crossover continua importante para entender redes legadas e para compreender como as interfaces Ethernet funcionam, mas deixou de ser uma preocupação frequente em equipamentos modernos.
-
----
-
-# 10. O que é uma porta de rede?
-
-A porta Ethernet é a interface física através da qual o equipamento se comunica com a rede.
+No TCP existe uma porta de destino.
 
 Exemplo:
 
 ```text
-┌───────────────┐
-│ Computador    │
-│               │
-│ NIC           │
-│   ┌────────┐  │
-│   │ RJ45   │  │
-│   └────────┘  │
-└───────────────┘
+Destination Port: 22
 ```
 
-A interface responsável pela comunicação Ethernet é normalmente chamada de:
+### 5. O Kernel consulta os sockets
 
-```text
-NIC
-```
-
-ou:
-
-```text
-Network Interface Controller
-```
-
-Também encontramos o termo:
-
-```text
-Network Interface Card
-```
-
----
-
-# 11. NIC
-
-A NIC é a interface responsável pela comunicação de rede.
-
-Podemos imaginar:
-
-```text
-PC
-│
-├── CPU
-├── RAM
-├── SSD
-└── NIC
-     │
-     └── Ethernet
-           │
-           └── Cabo
-```
-
-Um computador pode possuir diferentes interfaces de rede:
-
-```text
-Ethernet
-Wi-Fi
-Bluetooth
-```
+O sistema verifica qual socket está associado àquela combinação de endereço, protocolo e porta.
 
 Por exemplo:
 
 ```text
-Ethernet NIC
-Wi-Fi NIC
+TCP :22
+     │
+     ▼
+   sshd
+```
+
+### 6. O processo recebe os dados
+
+O kernel encaminha os dados para o processo responsável pelo socket.
+
+Nesse exemplo:
+
+```text
+Cliente
+   │
+   │ TCP → porta 22
+   ▼
+Kernel Linux
+   │
+   ▼
+sshd
 ```
 
 ---
 
-# 12. O que acontece quando conectamos o cabo?
+# 🔢 6. Classificação das Portas
 
-Imagine:
+A IANA divide o espaço de portas em três grandes categorias.
 
-```text
-PC
- │
- │ Cabo
- │
-Switch
-```
-
-Quando o cabo é conectado, as interfaces iniciam processos para verificar se existe comunicação física e quais capacidades podem ser utilizadas.
-
-Simplificando:
-
-```text
-Existe sinal?
-   ↓
-Sim
-   ↓
-Qual velocidade?
-   ↓
-Qual duplex?
-   ↓
-Qual configuração?
-   ↓
-Link estabelecido
-```
-
-Um dos mecanismos envolvidos é a:
-
-```text
-Autonegociação
-```
+|Faixa|Nome|Característica|
+|--:|---|---|
+|`0–1023`|Well-Known Ports|Serviços e protocolos amplamente conhecidos|
+|`1024–49151`|Registered Ports|Aplicações e serviços registrados|
+|`49152–65535`|Dynamic/Private Ports|Uso dinâmico e portas efêmeras|
 
 ---
 
-# 13. Autonegociação
+## 🔐 6.1 Well-Known Ports
 
-A autonegociação permite que as interfaces determinem capacidades comuns.
+Faixa:
+
+```text
+0–1023
+```
+
+Exemplos:
+
+```text
+22   → SSH
+53   → DNS
+80   → HTTP
+443  → HTTPS
+```
+
+Em sistemas Linux, abrir uma porta abaixo de `1024` normalmente exige privilégios elevados ou a capability:
+
+```text
+CAP_NET_BIND_SERVICE
+```
+
+> [!info]  
+> Isso não significa que todo acesso a essas portas seja permitido. A capacidade de **fazer bind** em uma porta é diferente das regras de firewall e do controle de acesso ao serviço.
+
+---
+
+## 📝 6.2 Registered Ports
+
+Faixa:
+
+```text
+1024–49151
+```
+
+Exemplos comuns:
+
+```text
+3306  → MySQL/MariaDB
+5432  → PostgreSQL
+8080  → aplicações HTTP alternativas
+```
+
+Essa faixa é frequentemente utilizada por aplicações e serviços específicos.
+
+---
+
+## ⚡ 6.3 Dynamic/Private Ports
+
+Faixa:
+
+```text
+49152–65535
+```
+
+São frequentemente utilizadas como **portas efêmeras** para conexões iniciadas por clientes.
 
 Exemplo:
 
 ```text
-PC → "Suporto 10/100/1000 Mbps"
-
-Switch → "Também suporto"
-```
-
-Resultado:
-
-```text
-1000 Mbps
-```
-
-Outro exemplo:
-
-```text
-PC → suporta até 1 Gbps
-Switch → suporta apenas 100 Mbps
-```
-
-Resultado:
-
-```text
-100 Mbps
-```
-
-A conexão normalmente utiliza a melhor capacidade suportada pelos dois lados.
-
----
-
-# 14. Velocidade da porta não é velocidade da internet
-
-Esse conceito é fundamental.
-
-Você pode ter:
-
-```text
-Porta Ethernet = 1 Gbps
-```
-
-e:
-
-```text
-Internet = 300 Mbps
-```
-
-Isso não significa que a porta esteja limitada a 300 Mbps.
-
-São conceitos diferentes.
-
-Podemos ter:
-
-```text
-PC
- │
- │ 1 Gbps
- ↓
-Switch
- │
- │ 1 Gbps
- ↓
-Roteador
- │
- │ 1 Gbps
- ↓
-ONT
- │
- ↓
-ISP
- │
- ↓
-Internet = 300 Mbps
-```
-
-A rede interna pode operar a:
-
-```text
-1 Gbps
-```
-
-mesmo que o plano de internet seja:
-
-```text
-300 Mbps
-```
-
----
-
-# 15. Fast Ethernet e Gigabit Ethernet
-
-Duas velocidades fundamentais:
-
-## Fast Ethernet
-
-```text
-100 Mbps
-```
-
-Associada a:
-
-```text
-100BASE-TX
-```
-
----
-
-## Gigabit Ethernet
-
-```text
-1000 Mbps
-```
-
-Associada a:
-
-```text
-1000BASE-T
-```
-
-Portanto:
-
-```text
-100 Mbps → Fast Ethernet
-1 Gbps   → Gigabit Ethernet
-```
-
----
-
-# 16. 10 Gigabit Ethernet
-
-Também podemos encontrar:
-
-```text
-10GBASE-T
-```
-
-que representa:
-
-```text
-10 Gbps
-```
-
-Um exemplo:
-
-```text
+Cliente
+192.168.1.50:52341
+        │
+        │ TCP
+        ▼
 Servidor
-   │
-   │ 10 GbE
-   ↓
-Switch 10G
-   │
-   ↓
-NAS
-```
-
-Em homelabs, 10 GbE começa a ser interessante para:
-
-- NAS;
-    
-- servidores;
-    
-- backups;
-    
-- grandes transferências;
-    
-- armazenamento em rede;
-    
-- ambientes com múltiplos serviços.
-    
-
----
-
-# 17. Utilização dos pares em Ethernet
-
-Uma característica importante:
-
-### Fast Ethernet
-
-Tradicionalmente utiliza:
-
-```text
-2 pares
-```
-
-### Gigabit Ethernet
-
-Utiliza:
-
-```text
-4 pares
-```
-
-Portanto:
-
-```text
-100 Mbps
-→ 2 pares
-
-1 Gbps
-→ 4 pares
-```
-
-Isso explica muitos problemas reais de infraestrutura.
-
----
-
-# 18. Exemplo de defeito em pares
-
-Imagine:
-
-```text
-Par 1 ✓
-Par 2 ✓
-Par 3 ✗
-Par 4 ✗
-```
-
-O equipamento pode conseguir estabelecer:
-
-```text
-100 Mbps
-```
-
-mas não:
-
-```text
-1 Gbps
-```
-
-Resultado:
-
-```text
-Internet funciona
-Ping funciona
-Sistema funciona
-
-MAS...
-
-Link = 100 Mbps
-```
-
-Esse é um dos motivos clássicos para encontrar uma máquina que funciona normalmente, mas está negociando uma velocidade abaixo da esperada.
-
----
-
-# 19. LED da porta
-
-As portas Ethernet normalmente possuem LEDs.
-
-Exemplo:
-
-```text
-[ LED ] [ LED ]
-```
-
-Dependendo do equipamento, eles podem indicar:
-
-- link;
-    
-- atividade;
-    
-- velocidade.
-    
-
-Um comportamento comum:
-
-```text
-LED apagado
-→ sem link
-
-LED aceso
-→ link ativo
-
-LED piscando
-→ tráfego
-```
-
-> [!warning]  
-> O comportamento dos LEDs varia entre fabricantes. Para diagnóstico preciso, consulte a documentação do equipamento.
-
----
-
-# 20. Duplex
-
-Outro conceito fundamental é:
-
-```text
-Duplex
-```
-
-Temos:
-
-## Half-duplex
-
-Transmissão em uma direção por vez.
-
-```text
-A → B
-
-ou
-
-B → A
-```
-
----
-
-## Full-duplex
-
-Transmissão simultânea nas duas direções.
-
-```text
-A ↔ B
-```
-
-Em redes Ethernet modernas, normalmente trabalhamos com:
-
-```text
-Full Duplex
-```
-
----
-
-# 21. Duplex mismatch
-
-Um problema clássico é o:
-
-```text
-Duplex Mismatch
-```
-
-Exemplo:
-
-```text
-PC
-↓
-Full Duplex
-
-Switch
-↓
-Half Duplex
-```
-
-Isso pode provocar:
-
-- colisões;
-    
-- retransmissões;
-    
-- perda de desempenho;
-    
-- erros.
-    
-
-Embora menos comum nas redes modernas, é um conceito muito importante para troubleshooting e entendimento de redes.
-
----
-
-# 22. Porta física ≠ porta TCP/UDP
-
-Esse é um dos conceitos mais importantes para quem está entrando em redes e segurança.
-
-Quando alguém fala:
-
-```text
-Porta Ethernet
-```
-
-está falando de uma interface física.
-
-Exemplo:
-
-```text
-RJ45
-```
-
-Quando alguém fala:
-
-```text
-Porta 443
-```
-
-está falando de uma porta lógica utilizada por protocolos como TCP ou UDP.
-
-São conceitos completamente diferentes.
-
----
-
-# 23. Exemplo de porta física
-
-```text
-┌───────────────┐
-│ Computador    │
-│               │
-│   RJ45        │
-└───────────────┘
-```
-
-Essa é uma:
-
-```text
-Interface física
-```
-
----
-
-# 24. Exemplo de porta lógica
-
-Um serviço HTTPS pode estar utilizando:
-
-```text
-IP: 192.168.1.10
-TCP: 443
-```
-
-Portanto:
-
-```text
-RJ45 ≠ TCP 443
-```
-
-Uma é:
-
-```text
-Física
-```
-
-Outra é:
-
-```text
-Lógica
-```
-
-Essa diferença será importantíssima posteriormente em:
-
-- firewalls;
-    
-- segurança;
-    
-- análise de tráfego;
-    
-- troubleshooting;
-    
-- redes TCP/IP.
-    
-
----
-
-# 25. Porta do switch
-
-Um switch possui diversas portas Ethernet.
-
-Exemplo:
-
-```text
-                SWITCH
-        ┌──────────────────┐
-PC1 ────┤ Port 1           │
-PC2 ────┤ Port 2           │
-PC3 ────┤ Port 3           │
-Servidor┤ Port 4           │
-        └──────────────────┘
-```
-
-Cada porta é uma interface capaz de participar da comunicação Ethernet.
-
----
-
-# 26. MAC Address Table
-
-O switch aprende associações entre:
-
-```text
-MAC Address
-     ↓
-Porta
-```
-
-Exemplo:
-
-```text
-AA:BB:CC:11:22:33 → Port 1
-AA:BB:CC:44:55:66 → Port 2
-```
-
-Essa estrutura é conhecida como:
-
-```text
-MAC Address Table
-```
-
-Ela é fundamental para o funcionamento do switching Ethernet.
-
----
-
-# 27. Como o switch encaminha um frame?
-
-Imagine que um frame possua:
-
-```text
-MAC de destino:
-AA:BB:CC:44:55:66
-```
-
-O switch consulta sua tabela:
-
-```text
-MAC Address Table
-
-AA:BB:CC:44:55:66
-        ↓
-      Port 2
-```
-
-Então ele encaminha o frame para:
-
-```text
-Port 2
-```
-
-Por isso o switch consegue encaminhar tráfego de maneira muito mais eficiente que um hub.
-
----
-
-# 28. Hub vs Switch
-
-## Hub
-
-Um hub recebe uma transmissão e replica para várias portas.
-
-```text
-A
- ↓
-Hub
- ├──→ B
- ├──→ C
- └──→ D
-```
-
----
-
-## Switch
-
-Um switch utiliza informações como MAC Address para encaminhar o tráfego pela porta apropriada.
-
-```text
-A
- ↓
-Switch
- ↓
-Porta B
-```
-
-### Comparação
-
-|Característica|Hub|Switch|
-|---|---|---|
-|Inteligência|Muito baixa|Maior|
-|MAC Table|Não|Sim|
-|Encaminhamento seletivo|Não|Sim|
-|Uso atual|Praticamente obsoleto|Padrão|
-
----
-
-# 29. Access Port
-
-Quando começamos a estudar VLANs, surge o conceito de:
-
-```text
-Access Port
-```
-
-Uma porta de acesso normalmente está associada a uma determinada VLAN.
-
-Exemplo:
-
-```text
-PC
- │
- ↓
-Switch
- │
-Porta 10
- │
-VLAN 20
-```
-
-O computador está conectado a uma porta pertencente à:
-
-```text
-VLAN 20
-```
-
----
-
-# 30. Trunk Port
-
-Uma porta trunk normalmente transporta múltiplas VLANs.
-
-Exemplo:
-
-```text
-Switch A
-   │
-   │ Trunk
-   │
-Switch B
-```
-
-Podemos transportar:
-
-```text
-VLAN 10
-VLAN 20
-VLAN 30
-```
-
-Isso é muito utilizado na comunicação entre:
-
-- switches;
-    
-- switches e firewalls;
-    
-- switches e roteadores;
-    
-- switches e hypervisors;
-    
-- equipamentos de infraestrutura.
-    
-
----
-
-# 31. Interface UP e DOWN no Linux
-
-No Linux podemos verificar interfaces com:
-
-```bash
-ip link
-```
-
-Podemos encontrar algo como:
-
-```text
-enp3s0: <BROADCAST,MULTICAST,UP,LOWER_UP>
+192.168.1.10:443
 ```
 
 Nesse exemplo:
 
 ```text
-UP
+52341 → porta de origem
+443   → porta de destino
 ```
 
-indica que a interface está habilitada.
+O navegador pode utilizar uma porta de origem dinâmica para estabelecer a conexão com o servidor.
 
-Já:
-
-```text
-LOWER_UP
-```
-
-indica que o enlace físico inferior está ativo.
-
-Esse conceito é muito importante:
-
-```text
-Interface habilitada
-≠
-Link físico necessariamente ativo
-```
-
-Podemos ter:
-
-```text
-UP
-```
-
-mas:
-
-```text
-LOWER_UP ausente
-```
-
-indicando ausência de link físico detectado.
+> [!warning]  
+> A faixa exata utilizada para portas efêmeras pode variar conforme o sistema operacional e sua configuração. Portanto, não trate `49152–65535` como uma regra universal de todos os sistemas.
 
 ---
 
-# 32. Verificando velocidade e duplex no Linux
+# 🐧 7. Prática — Investigando a Interface de Rede
 
-Uma ferramenta extremamente importante:
+Antes de investigar portas TCP/UDP, você precisa saber **qual interface de rede está usando**.
+
+Uma forma básica de verificar:
 
 ```bash
-ethtool
+ip link
+```
+
+Ou:
+
+```bash
+ip addr
 ```
 
 Exemplo:
 
-```bash
-ethtool enp3s0
+```text
+2: enp3s0: <BROADCAST,MULTICAST,UP,LOWER_UP>
 ```
 
-Saída conceitual:
+Nesse caso:
+
+```text
+enp3s0
+```
+
+é o nome da interface.
+
+---
+
+# 🛠️ 8. Investigando a Porta Física com `ethtool`
+
+O `ethtool` permite consultar informações da interface Ethernet e do link.
+
+Instalação no Debian:
+
+```bash
+sudo apt install ethtool
+```
+
+Depois:
+
+```bash
+sudo ethtool enp3s0
+```
+
+Troque `enp3s0` pelo nome real da sua interface.
+
+---
+
+## 🔍 Informações importantes
+
+Entre os dados exibidos, podem aparecer:
 
 ```text
 Speed: 1000Mb/s
@@ -1213,796 +494,432 @@ Duplex: Full
 Link detected: yes
 ```
 
-Isso responde perguntas fundamentais:
+### `Speed`
+
+Indica a velocidade negociada do link.
+
+Exemplo:
 
 ```text
-Qual velocidade?
-Qual duplex?
-Existe link físico?
+Speed: 1000Mb/s
 ```
+
+### `Duplex`
+
+Indica o modo de comunicação.
+
+```text
+Full
+```
+
+significa comunicação full-duplex.
+
+### `Link detected`
+
+Indica se o sistema detectou um link físico.
+
+```text
+Link detected: yes
+```
+
+significa que existe conectividade física detectada na interface.
 
 ---
 
-# 33. Troubleshooting de uma conexão lenta
+## 🧪 Diagnóstico prático
 
-Imagine que um usuário abra um chamado:
+Imagine que sua conexão deveria operar em:
 
-> "Minha máquina está com internet lenta."
-
-Não devemos assumir imediatamente que o problema é a internet.
-
-Primeiro devemos investigar.
-
-### Pergunta 1
-
-Existe link físico?
-
-```bash
-ip link
+```text
+1 Gb/s
 ```
 
-### Pergunta 2
-
-Qual a velocidade?
-
-```bash
-ethtool enp3s0
-```
-
-Imagine encontrar:
+mas o `ethtool` mostra:
 
 ```text
 Speed: 100Mb/s
 ```
 
-quando o esperado seria:
+Isso pode indicar problemas como:
 
-```text
-1000Mb/s
-```
+- cabo inadequado;
+    
+- cabo danificado;
+    
+- problema na porta do switch;
+    
+- negociação de velocidade;
+    
+- hardware incompatível;
+    
+- configuração incorreta.
+    
 
-Agora temos uma pista concreta.
+> [!danger]  
+> Não conclua automaticamente que o problema é o cabo. `Speed: 100Mb/s` é um **indício**, não uma prova. Investigue os dois lados do link e a negociação antes de sair trocando hardware igual um chimpanzé com uma caixa de cabos.
 
 ---
 
-# 34. Cadeia física para investigação
+# 🔎 9. Investigando Portas Lógicas com `ss`
 
-Quando uma interface negocia uma velocidade inferior ao esperado, devemos analisar o caminho físico:
-
-```text
-NIC
- ↓
-Patch Cord
- ↓
-Tomada / Keystone
- ↓
-Cabo horizontal
- ↓
-Patch Panel
- ↓
-Patch Cord
- ↓
-Switch
-```
-
-Qualquer elemento dessa cadeia pode ser responsável pelo problema.
-
----
-
-# 35. Problemas físicos comuns
-
-## Cabo defeituoso
-
-Pode causar:
-
-- link instável;
-    
-- negociação em 100 Mbps;
-    
-- perda de pacotes;
-    
-- erros;
-    
-- desconexões.
-    
-
----
-
-## Conector mal crimpado
-
-Pode existir um problema de contato em um ou mais condutores.
-
----
-
-## Keystone mal terminado
-
-Muito comum em infraestrutura estruturada.
-
----
-
-## Patch cord defeituoso
-
-Também extremamente comum.
-
----
-
-## Porta do switch com problema
-
-Uma porta específica pode apresentar:
-
-- flapping;
-    
-- erros;
-    
-- negociação incorreta;
-    
-- ausência de link.
-    
-
----
-
-# 36. Link Flapping
-
-O termo:
-
-```text
-Link Flapping
-```
-
-descreve uma interface alternando repetidamente entre estados.
-
-Exemplo:
-
-```text
-UP
- ↓
-DOWN
- ↓
-UP
- ↓
-DOWN
- ↓
-UP
-```
-
-As possíveis causas incluem:
-
-- cabo;
-    
-- conector;
-    
-- porta do switch;
-    
-- NIC;
-    
-- driver;
-    
-- energia;
-    
-- negociação;
-    
-- problemas físicos.
-    
-
-No Linux podemos investigar logs utilizando ferramentas como:
+O comando moderno para consultar sockets no Linux é:
 
 ```bash
-journalctl
+ss
 ```
 
-e:
+Para visualizar portas TCP e UDP em estado de listening:
 
 ```bash
-dmesg
+sudo ss -tulpn
 ```
 
 ---
 
-# 37. Erros e contadores da interface
+## 🧩 Entendendo as opções
 
-Outra ferramenta importante:
+|Opção|Função|
+|---|---|
+|`-t`|TCP|
+|`-u`|UDP|
+|`-l`|Listening|
+|`-p`|Mostra processo associado|
+|`-n`|Não resolve nomes de serviço/endereço|
+
+Portanto:
 
 ```bash
-ip -s link
+sudo ss -tulpn
 ```
 
-Ela permite visualizar estatísticas da interface.
+pode ser interpretado como:
 
-Podemos encontrar informações relacionadas a:
-
-```text
-RX
-TX
-errors
-dropped
-```
-
-Exemplo conceitual:
-
-```text
-RX errors
-TX errors
-RX dropped
-TX dropped
-```
-
-Esses contadores ajudam a identificar problemas de:
-
-- camada física;
-    
-- interface;
-    
-- drivers;
-    
-- configuração;
-    
-- congestionamento;
-    
-- comunicação.
-    
+> "Mostre sockets TCP e UDP em listening, exibindo o processo associado e mantendo portas/endereço em formato numérico."
 
 ---
 
-# 38. O cabo não determina sozinho a velocidade
-
-A velocidade final da conexão depende do conjunto.
-
-Exemplo:
+## 📋 Exemplo conceitual
 
 ```text
-PC = 1 Gbps
-Cabo = Cat6
-Switch = 100 Mbps
+Netid State  Local Address:Port
+tcp   LISTEN 0.0.0.0:22
+tcp   LISTEN 0.0.0.0:80
+tcp   LISTEN 0.0.0.0:443
+udp   UNCONN 0.0.0.0:53
 ```
 
-Resultado:
+Isso indica que existem serviços associados às portas:
 
 ```text
-100 Mbps
-```
-
-Outro exemplo:
-
-```text
-PC = 10 Gbps
-Cabo = Cat6
-Switch = 1 Gbps
-```
-
-Resultado:
-
-```text
-1 Gbps
-```
-
-Portanto, a capacidade real depende de:
-
-```text
-NIC
-+
-Cabo
-+
-Conectores
-+
-Patch Panel
-+
-Switch
-+
-Configuração
+22
+80
+443
+53/UDP
 ```
 
 ---
 
-# 39. Gargalo de rede
+# 🎯 10. Descobrindo quem está usando uma porta
+
+Imagine que você tenta iniciar um container Docker:
+
+```text
+bind: address already in use
+```
+
+E você queria publicar:
+
+```text
+80:80
+```
+
+Provavelmente outro processo já está utilizando a porta `80` no host.
+
+Use:
+
+```bash
+sudo lsof -i :80
+```
+
+O `lsof` pode mostrar informações como:
+
+```text
+COMMAND
+PID
+USER
+FD
+TYPE
+DEVICE
+NODE
+NAME
+```
+
+O principal objetivo é descobrir:
+
+```text
+Qual processo?
+Qual PID?
+Qual usuário?
+Qual socket?
+```
+
+---
+
+# 🐳 11. Portas e Docker
+
+Esse conceito é extremamente importante em ambientes Docker.
 
 Imagine:
 
 ```text
-PC
- │
- │ 1 Gbps
- ↓
-Switch
- │
- │ 100 Mbps
- ↓
-Roteador
+Host Debian
+    │
+    │ porta 8080
+    ▼
+Docker
+    │
+    │ porta 80
+    ▼
+Container
+    │
+    ▼
+Servidor Web
 ```
 
-Existe um gargalo:
-
-```text
-1 Gbps
-   ↓
-100 Mbps
-```
-
-O tráfego daquela rota será limitado pelo elo mais lento.
-
-Esse conceito é fundamental para:
-
-- redes;
-    
-- servidores;
-    
-- storage;
-    
-- troubleshooting;
-    
-- arquitetura de infraestrutura.
-    
-
----
-
-# 40. PoE
-
-Uma tecnologia muito importante em redes modernas é:
-
-```text
-PoE
-```
-
-**Power over Ethernet**
-
-Ela permite transmitir:
-
-```text
-Dados
-+
-Energia
-```
-
-pelo mesmo cabo Ethernet.
-
-Exemplo:
-
-```text
-Switch PoE
-      │
-      │
-      └──── Cabo Ethernet ──── IP Camera
-                                  │
-                                  └── Energia
-```
-
----
-
-# 41. Aplicações do PoE
-
-PoE é muito utilizado para:
-
-- Access Points;
-    
-- câmeras IP;
-    
-- telefones IP;
-    
-- equipamentos IoT;
-    
-- alguns dispositivos industriais.
-    
-
-Exemplo:
-
-```text
-Switch PoE
-├── Porta 1 → PC
-├── Porta 2 → PC
-├── Porta 3 → Access Point
-└── Porta 4 → Câmera IP
-```
-
----
-
-# 42. Padrões PoE
-
-Existem diferentes padrões IEEE para PoE.
-
-Alguns exemplos:
-
-```text
-802.3af → PoE
-802.3at → PoE+
-802.3bt → versões de maior potência
-```
-
-A diferença entre eles está principalmente nas capacidades de fornecimento de energia e nas aplicações suportadas.
-
-> [!warning]  
-> Não trate PoE como simplesmente "energia passando no cabo". É uma tecnologia padronizada, com negociação e limites específicos.
-
----
-
-# 43. Cabeamento estruturado
-
-Em um ambiente profissional, não devemos pensar apenas:
-
-```text
-PC → Cabo → Switch
-```
-
-A infraestrutura normalmente se parece mais com:
-
-```text
-PC
- ↓
-Patch Cord
- ↓
-Tomada
- ↓
-Cabo Horizontal
- ↓
-Patch Panel
- ↓
-Patch Cord
- ↓
-Switch
-```
-
-Esse modelo faz parte do conceito de:
-
-```text
-Cabeamento estruturado
-```
-
----
-
-# 44. Patch Panel
-
-O patch panel normalmente fica instalado no rack.
-
-Exemplo:
-
-```text
-┌──────────────────────────────┐
-│        PATCH PANEL           │
-│ 01  02  03  04  05  06 ...  │
-└──────────────────────────────┘
-```
-
-Ele ajuda na:
-
-- organização;
-    
-- identificação;
-    
-- manutenção;
-    
-- administração;
-    
-- distribuição dos cabos.
-    
-
-A ideia é permitir que a infraestrutura seja organizada e facilmente administrável.
-
----
-
-# 45. Rack
-
-Um rack pode concentrar diversos equipamentos de rede e infraestrutura.
-
-Exemplo:
-
-```text
-Internet
-   ↓
-Firewall
-   ↓
-Router
-   ↓
-Switch
-   ↓
-Patch Panel
-   ↓
-Cabeamento
-```
-
-Também podemos encontrar:
-
-- servidores;
-    
-- UPS;
-    
-- organizadores de cabos;
-    
-- patch panels;
-    
-- switches;
-    
-- appliances;
-    
-- equipamentos de telecomunicações.
-    
-
----
-
-# 46. Fibra óptica
-
-Até aqui estamos falando principalmente de:
-
-```text
-Cabos de cobre
-```
-
-Mas redes também utilizam:
-
-```text
-Fibra óptica
-```
-
-A principal diferença é o meio de transmissão.
-
-### Cobre
-
-Transmite:
-
-```text
-Sinais elétricos
-```
-
-### Fibra
-
-Transmite:
-
-```text
-Sinais ópticos
-```
-
-A fibra é especialmente interessante para:
-
-- longas distâncias;
-    
-- alta capacidade;
-    
-- backbone;
-    
-- ambientes com muita interferência eletromagnética.
-    
-
----
-
-# 47. Interfaces de fibra e módulos
-
-Em switches e outros equipamentos podemos encontrar interfaces como:
-
-```text
-SFP
-SFP+
-SFP28
-QSFP+
-QSFP28
-```
-
-De maneira simplificada, podemos pensar em:
-
-|Interface|Velocidade típica|
-|---|--:|
-|SFP|1 GbE|
-|SFP+|10 GbE|
-|SFP28|25 GbE|
-|QSFP+|40 GbE|
-|QSFP28|100 GbE|
-
-> [!warning]  
-> Essas associações são um mapa mental inicial. A velocidade exata depende do módulo, protocolo e equipamento utilizado.
-
----
-
-# 48. Como pensar em rede profissionalmente
-
-O mais importante não é decorar comandos.
-
-É desenvolver uma **linha de raciocínio para troubleshooting**.
-
-Quando alguém disser:
-
-> "Meu computador está sem rede."
-
-Não pense imediatamente:
-
-> "A internet caiu."
-
-Pense em camadas.
-
-```text
-1. Existe link físico?
-        ↓
-2. Qual velocidade?
-        ↓
-3. Qual duplex?
-        ↓
-4. Existem erros?
-        ↓
-5. A interface está UP?
-        ↓
-6. Existe endereço IP?
-        ↓
-7. Existe gateway?
-        ↓
-8. Consigo alcançar o gateway?
-        ↓
-9. DNS funciona?
-        ↓
-10. Consigo acessar recursos externos?
-```
-
----
-
-# 🧠 Mapa mental geral
-
-```text
-                         REDE
-                           │
-             ┌─────────────┴─────────────┐
-             │                           │
-           FÍSICO                      LÓGICO
-             │                           │
-       ┌─────┼─────┐             ┌──────┼──────┐
-       │     │     │             │      │      │
-     Cabo   NIC   Switch          IP    TCP    DNS
-       │     │     │             │      │
-     RJ45    │   MAC Table        │    UDP
-     UTP     │   VLAN             │
-     STP     │   Access            │
-     Cat5e   │   Trunk             │
-     Cat6    │                     │
-     Cat6A   │                     │
-     PoE     │                     │
-             │                     │
-          Ethernet               Routing
-```
-
----
-
-# 🛠️ Ferramentas fundamentais no Linux
-
-Para começar a enxergar a rede pelo ponto de vista do sistema operacional, você deve conhecer:
+Ao executar algo como:
 
 ```bash
-ip link
-ip addr
-ip -s link
-ethtool
-ss
-ping
-arp
-ip route
+docker run -p 8080:80 nginx
 ```
 
-### `ip link`
+temos:
 
-Mostra interfaces de rede e seus estados.
+```text
+Host:8080 → Container:80
+```
+
+A porta `8080` é publicada no host.
+
+A porta `80` é onde o serviço está escutando dentro do container.
+
+---
+
+## 💥 Erro clássico
+
+Se outro processo já estiver utilizando:
+
+```text
+0.0.0.0:8080
+```
+
+o Docker poderá falhar ao tentar publicar:
+
+```text
+8080:80
+```
+
+Investigue primeiro:
+
+```bash
+sudo ss -ltnp | grep ':8080'
+```
+
+Ou:
+
+```bash
+sudo lsof -i :8080
+```
+
+---
+
+# 🧭 12. Modelo Mental Definitivo
+
+Quando estiver investigando problemas de rede, pense nesta sequência:
+
+```text
+HARDWARE
+   │
+   ▼
+Interface física
+   │
+   ▼
+Driver
+   │
+   ▼
+KERNEL
+   │
+   ▼
+IP
+   │
+   ▼
+TCP / UDP
+   │
+   ▼
+PORTA
+   │
+   ▼
+SOCKET
+   │
+   ▼
+PROCESSO
+   │
+   ▼
+SERVIÇO
+```
+
+Exemplo:
+
+```text
+Cabo Ethernet
+      ↓
+enp3s0
+      ↓
+Driver NIC
+      ↓
+Kernel
+      ↓
+192.168.1.10
+      ↓
+TCP
+      ↓
+Porta 443
+      ↓
+Socket
+      ↓
+nginx
+      ↓
+HTTPS
+```
+
+---
+
+# 🧪 13. Checklist de Diagnóstico
+
+Quando um serviço de rede não estiver funcionando:
+
+-  Verificar se a interface existe
+    
 
 ```bash
 ip link
 ```
 
-### `ip addr`
-
-Mostra endereços IP associados às interfaces.
+-  Verificar endereço IP
+    
 
 ```bash
 ip addr
 ```
 
-### `ip -s link`
-
-Mostra estatísticas da interface.
+-  Verificar estado físico do link
+    
 
 ```bash
-ip -s link
+sudo ethtool <interface>
 ```
 
-### `ethtool`
-
-Mostra informações da interface Ethernet.
+-  Verificar portas em listening
+    
 
 ```bash
-ethtool enp3s0
+sudo ss -tulpn
 ```
 
-### `ss`
-
-Mostra sockets e conexões.
+-  Verificar uma porta específica
+    
 
 ```bash
-ss
+sudo ss -ltnp | grep ':80'
 ```
 
-### `ping`
-
-Testa conectividade.
+-  Descobrir o processo que utiliza uma porta
+    
 
 ```bash
-ping 8.8.8.8
+sudo lsof -i :80
 ```
 
-### `ip route`
-
-Mostra a tabela de roteamento.
+-  Se for Docker, verificar publicação de portas
+    
 
 ```bash
-ip route
+docker ps
 ```
 
 ---
 
-# 🎯 Ordem recomendada de estudo
+# 📚 14. Resumo
 
-Para dominar esse assunto sem tentar engolir a internet inteira de uma vez:
+|Conceito|Exemplo|Camada|
+|---|---|---|
+|Interface física|Ethernet, Wi-Fi|1/2|
+|Endereço MAC|`AA:BB:CC:DD:EE:FF`|2|
+|Endereço IP|`192.168.1.10`|3|
+|Protocolo|TCP/UDP|4|
+|Porta lógica|`22`, `80`, `443`|4|
+|Socket|IP + porta + protocolo|4|
+|Processo|`sshd`, `nginx`|Aplicação|
+|Serviço|SSH, HTTP, HTTPS|Aplicação|
 
-## Fundamentos
+> [!info]  
+> **Regra de ouro:** a interface de rede conecta o host à rede; o IP identifica o endpoint de rede; a porta identifica o endpoint de transporte; o socket associa esse endpoint a um processo.
 
-```text
-Ethernet
-MAC Address
-NIC
-RJ45 / 8P8C
-T568A
-T568B
-UTP
-STP
-Cat5e
-Cat6
-Cat6A
-```
+> [!danger]  
+> **Não confunda `eth0` com `:80`.** `eth0` representa uma interface de rede. `:80` representa uma porta lógica. São conceitos completamente diferentes, apesar de ambos aparecerem durante um diagnóstico de rede.
 
-## Depois
+---
 
-```text
-100 Mbps
-1 Gbps
-10 Gbps
-Autonegociação
-Duplex
-MDI/MDI-X
-PoE
-```
+# 🧠 15. Comandos Essenciais
 
-## Depois disso
-
-```text
-Switching
-MAC Address Table
-VLAN
-Access Port
-Trunk Port
-STP
-LACP
-```
-
-## Linux
-
-```text
+```bash
+# Interfaces de rede
 ip link
-ip addr
-ip -s link
-ethtool
-ss
-ping
-ip route
-```
 
+# Endereços IP
+ip addr
+
+# Informações do link Ethernet
+sudo ethtool <interface>
+
+# TCP/UDP em listening
+sudo ss -tulpn
+
+# Verificar uma porta específica
+sudo ss -ltnp | grep ':80'
+
+# Descobrir processo utilizando uma porta
+sudo lsof -i :80
+
+# Containers e portas publicadas
+docker ps
+```
 ---
 
-> [!success]  
-> **Objetivo do aprendizado**
-> 
-> Você não deve sair dessa matéria apenas sabendo dizer que "Cat6 é melhor que Cat5e".
-> 
-> O objetivo é conseguir olhar para um problema de rede e pensar:
-> 
-> ```text
-> Existe link?
-> Qual a velocidade?
-> Qual o duplex?
-> Existem erros?
-> O cabo está correto?
-> A porta está correta?
-> A interface está ativa?
-> Existe IP?
-> Existe gateway?
-> O problema é físico ou lógico?
-> ```
-> 
-> Essa mudança de mentalidade é o que transforma troubleshooting baseado em tentativa e erro em **diagnóstico técnico**.
+
+### Tabela de Portas Essenciais
+
+| Porta | Protocolo | Serviço |
+|---|---|---|
+| 20/21 | TCP | FTP (dados/controle) |
+| 22 | TCP | SSH |
+| 23 | TCP | Telnet (uso desaconselhado — texto não criptografado) |
+| 25 | TCP | SMTP |
+| 53 | TCP/UDP | DNS |
+| 67/68 | UDP | DHCP |
+| 69 | UDP | TFTP |
+| 80 | TCP | HTTP |
+| 110 | TCP | POP3 |
+| 123 | UDP | NTP |
+| 143 | TCP | IMAP |
+| 161/162 | UDP | SNMP |
+| 443 | TCP | HTTPS |
+| 445 | TCP | SMB |
+| 3306 | TCP | MySQL |
+| 3389 | TCP | RDP |
+| 5432 | TCP | PostgreSQL |
+| 6379 | TCP | Redis |
+| 8080/8443 | TCP | HTTP/HTTPS alternativo (comum em ambientes Docker) |
+
+> [!warning] Conflito de portas em containers
+> Ambientes Docker frequentemente apresentam conflito na porta 8080 quando múltiplos containers tentam efetuar bind na mesma porta do host.
+
