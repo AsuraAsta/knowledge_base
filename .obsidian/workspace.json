@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "01 - Estudos/MOC - Hub de Estudos.md.md",
+                "file": "Servidor - BackUps automaticos com - O Senhor do Tempo (cron) e o Empacotador (tar).md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "MOC - Hub de Estudos.md"
+              "title": "Servidor - BackUps automaticos com - O Senhor do Tempo (cron) e o Empacotador (tar)"
             }
           }
         ]
@@ -191,12 +191,16 @@
   },
   "active": "9f1f32bab694e4e7",
   "lastOpenFiles": [
-    "Cabos e Portas.md",
-    "Revisão.md",
-    "Redes de Computadores.md",
-    "01 - Estudos/MOC - Hub de Estudos.md.md",
-    "03 - RoadMap/MOC - Roadmaps de estudos.md.md",
     "Linux.md",
+    "01 - Estudos/MOC - Hub de Estudos.md.md",
+    "Servidor - Segurança Hardening de SSH e Defesa Ativa (Fail2Ban).md",
+    "Servidor - Unattended-upgrades - Atualizações e reboot automático em Linux.md",
+    "Servidor - Apagando e Configurando Portas em um servidor Linux.md",
+    "Servidor - Blindando o SSH no Linux.md",
+    "Cabos e Portas.md",
+    "Redes de Computadores.md",
+    "Revisão.md",
+    "03 - RoadMap/MOC - Roadmaps de estudos.md.md",
     "Banco de Dados.md",
     "MySQL.md",
     "Integração com Banco de Dados.md",
@@ -213,10 +217,6 @@
     "Condicionais.md",
     "Criando repositórios e jogando no Github.md",
     "Usando 2 máquinas no mesmo projeto.md",
-    "Lógica de Programação.md",
-    "Depuração (Debug) — Encontrando Erros.md",
-    "Funções — Organizando o Código.md",
-    "Loops — Repetindo Ações.md",
     "Pasted image 20260819170755.png",
     "03 - RoadMap",
     "02 - Faculdade",

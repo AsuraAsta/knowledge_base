@@ -1,96 +1,102 @@
+# 🏰 Servidor Homelab — Hardening Completo e Resumo da Fortaleza
 
-# ⚙️ Servidor - Unattended-upgrades e Resumo da Fortaleza
-
-> [!info] O Fim da Linha (Por enquanto)
-> Este é o resumo da jornada completa do homelab: de uma "casa de campo" aberta a qualquer um, para uma Fortaleza de Engenharia — com isolamento, segurança de acesso, defesa ativa e resiliência automática.
+> [!info] O Fim da Linha (Por Enquanto)
+> Este documento resume a jornada completa de hardening do homelab: de uma máquina exposta a qualquer bot na internet, para uma infraestrutura com isolamento, segurança de acesso, defesa ativa e resiliência automática. Serve como índice de referência — os detalhes completos de cada etapa estão nas notas vinculadas.
 
 ## 🧠 Resumo Conceitual
-Transformamos a máquina Debian (que antes era uma porta aberta para qualquer bot chinês) em uma fortaleza. A lógica aplicada aqui se chama **Hardening (Endurecimento)**.
 
-Não focamos apenas em "fazer funcionar" (coisa de estagiário de suporte). Focamos em Segurança, Persistência e Manutenibilidade:
+O servidor Ubuntu 26.04 deste homelab passou por um processo de **Hardening** (Endurecimento), não apenas configuração básica. O foco não foi "fazer funcionar", mas sim três pilares:
 
-*   **Isolamento via Docker**: Paramos de sujar o sistema operacional com binários espalhados. Tudo o que roda, roda em contêineres efêmeros. O Debian base agora só serve para rodar o motor do Docker.
-*   **Segurança de Acesso (SSH Hardening)**: Cortamos a possibilidade de invasão por força bruta removendo a autenticação por senha, forçando o uso de chaves criptográficas assimétricas.
-*   **Defesa Ativa (Fail2Ban)**: Instalamos um segurança que vigia os logs em tempo real e bane automaticamente qualquer IP que tente forçar a porta.
-*   **Resiliência (Auto-Update)**: Configuramos um "mecânico" invisível que cuida da saúde do sistema, baixando vacinas de segurança e reiniciando o servidor de madrugada, sem você precisar se preocupar com vulnerabilidades Zero-Day.
+- **Segurança**: reduzir a superfície de ataque exposta.
+- **Persistência**: garantir que a configuração sobreviva a reinicializações e atualizações.
+- **Manutenibilidade**: manter tudo documentado e passível de auditoria.
+
+| Camada | O que resolve |
+|---|---|
+| Isolamento via Docker | Serviços rodam em contêineres efêmeros; o sistema operacional base fica limpo, servindo apenas como host do Docker |
+| Segurança de Acesso (SSH Hardening) | Elimina autenticação por senha, forçando chaves criptográficas assimétricas (Ed25519) |
+| Defesa Ativa (Fail2Ban) | Monitora logs em tempo real e bane automaticamente IPs que tentam força bruta |
+| Resiliência (Auto-Update) | Aplica patches de segurança e reinicia o sistema em horário programado, sem intervenção manual |
 
 ---
 
-## 🏗️ Tutorial Passo a Passo (O Guia Definitivo)
+## 🏗️ Tutorial Passo a Passo
 
-### 1. Hardening do SSH (O Fim das Senhas)
-> [!target] Objetivo
-> Bloquear tentativas de login por senha e forçar uso de chaves.
 
-Edite a diretiva `PasswordAuthentication` para `no`:
-```bash
-sudo nano /etc/ssh/sshd_config
-```
 
-Aplique a nova regra de segurança proibindo logins por senha:
-```bash
-sudo systemctl restart ssh
-```
+### 1. Automação de Segurança (Unattended-Upgrades)
 
-### 2. Defesa Ativa com Fail2Ban
-> [!target] Objetivo
-> Banir automaticamente IPs que tentam força bruta na porta SSH.
+**Objetivo:** instalar patches de segurança automaticamente e reiniciar em horário programado.
 
-Instale o atirador de elite no servidor:
-```bash
-sudo apt update && sudo apt install fail2ban -y
-```
-
-Crie o arquivo de configuração seguro e persistente:
-```bash
-sudo cp /etc/fail2ban/jail.conf /etc/fail2ban/jail.local
-```
-
-Configure a seção `[sshd]` com a sua porta customizada e as regras de banimento (`maxretry`, `bantime`):
-```bash
-sudo nano /etc/fail2ban/jail.local
-```
-
-Ative e automatize o serviço para ligar junto com o servidor no boot:
-```bash
-sudo systemctl restart fail2ban && sudo systemctl enable fail2ban
-```
-
-> [!link] Nota Relacionada
-> Para os detalhes e a tabela de munição completa: [[Servidor - Segurança: Hardening de SSH e Defesa Ativa (Fail2Ban)]]
-
-### 3. Automação de Segurança (Unattended-Upgrades)
-> [!target] Objetivo
-> Instalar patches de segurança e reiniciar automaticamente às 03h00.
-
-Instale o mecânico de atualizações automáticas:
 ```bash
 sudo apt install unattended-upgrades apt-listchanges -y
 ```
 
-Conceda permissão de administrador ao serviço para rodar atualizações:
+Abre o assistente interativo que gera a configuração de ativação periódica (`/etc/apt/apt.conf.d/20auto-upgrades`):
+
 ```bash
 sudo dpkg-reconfigure -plow unattended-upgrades
 ```
 
-Ative `Automatic-Reboot "true"` e defina o horário em `Automatic-Reboot-Time "03:00"`:
+Confirma que a ativação foi gravada corretamente:
+
+```bash
+cat /etc/apt/apt.conf.d/20auto-upgrades
+```
+
+Deve exibir:
+
+```ini
+APT::Periodic::Update-Package-Lists "1";
+APT::Periodic::Unattended-Upgrade "1";
+```
+
+Edite o arquivo principal de comportamento:
+
 ```bash
 sudo nano /etc/apt/apt.conf.d/50unattended-upgrades
 ```
 
-### 4. Deploy de Banco de Dados (Docker Compose Seguro)
-> [!target] Objetivo
-> Subir o PostgreSQL isolado na rede e com persistência de dados.
+Localize e ajuste (removendo o `//` de comentário):
 
-Entre no diretório do projeto:
-```bash
-cd ~/docker/postgres
+```ini
+Unattended-Upgrade::Automatic-Reboot "true";
+Unattended-Upgrade::Automatic-Reboot-Time "03:00";
 ```
 
-Orquestre o contêiner, mapeando o IP da LAN (Bind) e o volume persistente para evitar perda de dados:
+> [!warning] Limpeza de kernels antigos
+> Já que o SSD deste servidor tem histórico de ficar cheio, aproveite para garantir que essas duas linhas também estejam ativas no mesmo arquivo — elas removem kernels e dependências obsoletas automaticamente após cada atualização, evitando acúmulo silencioso de espaço em disco:
+> ```ini
+> Unattended-Upgrade::Remove-Unused-Kernel-Packages "true";
+> Unattended-Upgrade::Remove-Unused-Dependencies "true";
+> ```
+
+> [!danger] Reboot automático e contêineres Docker
+> Se `Automatic-Reboot` está ativo, o servidor **vai reiniciar sozinho** às 03h00 quando houver atualização que exija isso — e, junto, o daemon do Docker e todos os contêineres em execução também caem. Para que os serviços voltem sozinhos após o reboot, cada contêiner precisa ter a política de reinício configurada no `docker-compose.yml`:
+> ```yaml
+> restart: unless-stopped
+> ```
+> Sem isso, o servidor volta saudável às 03h00, mas todos os serviços em contêiner ficam parados até alguém notar e subir manualmente.
+
+Teste manual (sem aplicar de verdade, só simulação):
+
 ```bash
-docker compose up -d
+sudo unattended-upgrade --dry-run --debug
 ```
 
-> [!success] STATUS: INFRAESTRUTURA DE AÇO
-> Homelab isolado em contêineres, sem login por senha, com banimento automático de invasores e patches de segurança instalando sozinhos de madrugada.
+
+> [!info] Sobre o bind de porta
+> Fazer bind explícito no IP da LAN (`192.168.2.139:5432:5432`) em vez de deixar padrão (`5432:5432`, que equivale a `0.0.0.0:5432`) evita que o PostgreSQL fique acessível pela internet caso o UFW seja desativado por engano no futuro — é uma camada de defesa adicional, redundante com o firewall, não um substituto dele. A senha do banco deve vir de um arquivo `.env` fora do controle de versão (`.gitignore`), nunca hardcoded no `docker-compose.yml`.
+
+---
+
+## ✅ Status Atual da Infraestrutura
+
+> [!success] Infraestrutura de Aço
+> Homelab isolado em contêineres, sem login por senha, com banimento automático de invasores via Fail2Ban + UFW, e patches de segurança instalando-se sozinhos de madrugada com limpeza automática de kernels antigos.
+
+## Próximos Passos Sugeridos
+
+- Configurar timezone e sincronização NTP (`timedatectl`)
+- Limite de tamanho do journald (`SystemMaxUse`)
+- Monitoramento de saúde do SSD (`smartmontools`)
