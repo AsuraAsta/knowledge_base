@@ -9,6 +9,10 @@
 
 ## 📚 Guias e Configurações
 
+* 🐳 [[Instalando Docker no Linux]]
+* 🐳 [[Deixando o Dcoker mais seguro no linux ]]
 * 🐳 [[Como funciona a estrutura de organização e configuração Docker em um Linux]]
 * 🐳 [[Principais comandos em um Docker em Linux]]
 * 🐳 [[Como criar um banco de dados Postgres com Docker no Linux]]
+* 🐳 [[Criando Banco PostgresSQL no Docker]]
+* [[Criando um Servidor SAMBA no Docker]]

@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "Servidor - BackUps automaticos com - O Senhor do Tempo (cron) e o Empacotador (tar).md",
+                "file": "Criando um Servidor SAMBA no Docker.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "Servidor - BackUps automaticos com - O Senhor do Tempo (cron) e o Empacotador (tar)"
+              "title": "Criando um Servidor SAMBA no Docker"
             }
           }
         ]
@@ -191,8 +191,17 @@
   },
   "active": "9f1f32bab694e4e7",
   "lastOpenFiles": [
-    "Linux.md",
+    "Docker e Conteinerização.md",
+    "Criando um Servidor SAMBA no Docker.md",
     "01 - Estudos/MOC - Hub de Estudos.md.md",
+    "Linux.md",
+    "Particionamento de disco no linux.md",
+    "Instalação e Uso do Cockpit no (Base Debian).md",
+    "Criando Banco PostgresSQL no Docker.md",
+    "Deixando o Dcoker mais seguro no linux.md",
+    "Como criar um banco de dados Postgres com Docker no Linux.md",
+    "Instalando Docker no Linux.md",
+    "Servidor - BackUps automaticos com - O Senhor do Tempo (cron) e o Empacotador (tar).md",
     "Servidor - Segurança Hardening de SSH e Defesa Ativa (Fail2Ban).md",
     "Servidor - Unattended-upgrades - Atualizações e reboot automático em Linux.md",
     "Servidor - Apagando e Configurando Portas em um servidor Linux.md",
@@ -208,15 +217,6 @@
     "Python — Sintaxe.md",
     "Dicionários.md",
     "Git e Versionamento.md",
-    "Listas.md",
-    "Operadores.md",
-    "Variáveis e Tipos de Dados.md",
-    "Funções.md",
-    "while.md",
-    "for.md",
-    "Condicionais.md",
-    "Criando repositórios e jogando no Github.md",
-    "Usando 2 máquinas no mesmo projeto.md",
     "Pasted image 20260819170755.png",
     "03 - RoadMap",
     "02 - Faculdade",

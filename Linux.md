@@ -21,6 +21,7 @@ Aqui é a mão na massa no terminal.
 - [[Monitoramento de Saúde de Discos (Linux Mint)]]
 - [[Instalação e Uso do Cockpit no (Base Debian)]]
 - [[Como Instalar SSH]]
+- [[Particionamento de disco no linux ]]
 
 ## 📚 Parte Teórica
 A base teórica pra você deixar de ser apenas um "apertador de botão".
