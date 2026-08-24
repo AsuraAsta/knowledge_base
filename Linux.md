@@ -22,6 +22,8 @@ Aqui é a mão na massa no terminal.
 - [[Instalação e Uso do Cockpit no (Base Debian)]]
 - [[Como Instalar SSH]]
 - [[Particionamento de disco no linux ]]
+- [[Migração de Display Manager com LY ]]
+- [[Instalando o ROFI  ]]
 
 ## 📚 Parte Teórica
 A base teórica pra você deixar de ser apenas um "apertador de botão".
