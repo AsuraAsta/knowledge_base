@@ -39,8 +39,8 @@ Se o domínio destes conceitos não for absoluto, a evolução para operações 
 
 ### 1.1 🌐 Redes: Introdução e Modelos de Referência
 
-- **Fundamentos:** História da internet e a necessidade arquitetônica da separação em camadas.
-- **Modelos:** OSI (7 camadas) e a compreensão teórica de cada camada, TCP/IP (4 ou 5 camadas) e o mapeamento direto com o modelo OSI.
+- [[Fundamentos]] História da internet e a necessidade arquitetônica da separação em camadas.
+- [[Modelos]] OSI (7 camadas) e a compreensão teórica de cada camada, TCP/IP (4 ou 5 camadas) e o mapeamento direto com o modelo OSI.
 - **Transmissão:** Fluxo de encapsulamento e desencapsulamento de PDU (Dados → Segmento → Pacote → Quadro → Bits).
 
 **Anatomia das Camadas (OSI):**
