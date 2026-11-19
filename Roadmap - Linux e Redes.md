@@ -15,14 +15,14 @@
 
 Antes de consumir qualquer conteúdo teórico, a infraestrutura base deve ser provisionada e validada.
 
-| Ferramenta | Objetivo Técnico | Fonte para Download |
-| :--- | :--- | :--- |
-| **VirtualBox / VMware** | Hypervisor para virtualização das máquinas Linux | Site oficial da solução |
-| **Cisco Packet Tracer** | Simulação de redes (Nível Iniciante/Intermediário) | Cisco NetAcad (Gratuito) |
-| **GNS3 ou EVE-NG** | Emulação de redes com imagens de firmware reais | gns3.com / eve-ng.net |
-| **Ubuntu Server / Debian** | ISOs para instâncias Linux de estudo (Sem interface) | Sites oficiais das distros |
-| **Wireshark** | Sniffer e análise profunda de tráfego (PCAP) | wireshark.org |
-| **Kali Linux** | Testes ofensivos e ferramentas pré-compiladas (Fase 4+) | kali.org |
+| Ferramenta                 | Objetivo Técnico                                        | Fonte para Download        |
+| :------------------------- | :------------------------------------------------------ | :------------------------- |
+| **VirtualBox / VMware**    | Hypervisor para virtualização das máquinas Linux        | Site oficial da solução    |
+| **Cisco Packet Tracer**    | Simulação de redes (Nível Iniciante/Intermediário)      | Cisco NetAcad (Gratuito)   |
+| **GNS3 ou EVE-NG**         | Emulação de redes com imagens de firmware reais         | gns3.com / eve-ng.net      |
+| **Ubuntu Server / Debian** | ISOs para instâncias Linux de estudo (Sem interface)    | Sites oficiais das distros |
+| **Wireshark**              | Sniffer e análise profunda de tráfego (PCAP)            | wireshark.org              |
+| **Kali Linux**             | Testes ofensivos e ferramentas pré-compiladas (Fase 4+) | kali.org                   |
 
 > [!success] Atividade Prática
 > 1. Instale o hypervisor (VirtualBox/VMware).

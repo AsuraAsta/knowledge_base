@@ -1,6 +1,10 @@
 # 🧠 Hub Central de Estudos
 
-## 🐧 Infraestrutura & Core (O caminho para Sysadmin/Cyber)
+## 🐧 Roadmap estudos em cyber segurança 
+- [[Roadmap Cyber Segurança]]
+
+
+## 🐧 Infraestrutura & Core 
 - [[Linux]]
 - [[Redes de Computadores]]
 - [[Docker e Conteinerização]]

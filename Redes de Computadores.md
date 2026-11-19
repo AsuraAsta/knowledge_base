@@ -11,46 +11,14 @@
   
 - 🔌 [[Cabos e Portas]]
 
-- 🔗 [[Tipos de Conexões de Rede]]
-   
-- 🖥️ [[Dispositivos de Rede]]
-
-- 🌐 [[Tipos de Redes]]
-  
-- 🌍 [[IP]]
-
-- 🧩 [[Máscara de Rede]]
-
-- 🖥️ [[Proxy]]
-
-- - 🌐 [[DNS]]
-
-- 🖥️ [[Tipos de Servidores]]
 ---
 
-## ⚙️ Protocolos de Redes
+# 🔌 1.1 Fundamentos Físicos e Comunicação Básica
 
-- 📡 [[Pr]]
-    
+- [[1.1.1 O que é uma rede e transmissão de dados: ]]Entenda como informações são transformadas em bits (0 e 1) e trafegam via cabos de cobre, fibra óptica ou ondas de rádio.
+- **1.1.2 Dispositivos essenciais de rede:** Diferencie exatamente o papel da placa de rede (NIC), switch (rede local), roteador (interligação de redes) e ponto de acesso (Wi-Fi).
+- **1.1.3 Endereço físico (MAC) e tipos de rede:** Aprenda o que é o endereço MAC gravado no hardware e a diferença estrutural entre LAN (rede local) e WAN (internet).
 
-
----
-
-## 🛡️ Segurança de Redes
-
-- 🔥 [[Firewall]]
-    
-
----
-
-## 🛠️ Prática
-
-- 🔧 [[Crimpando Cabos]]
-    
-- 🧪 [[Testes de Conectividade]]
-    
-- 📡 [[Ping]]
-    
 
 ---
 
