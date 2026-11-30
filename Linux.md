@@ -24,6 +24,7 @@ Aqui é a mão na massa no terminal.
 - [[Particionamento de disco no linux ]]
 - [[Migração de Display Manager com LY ]]
 - [[Instalando e configurando o ROFI]]
+- [[Instalando o ly]]
 
 ## 📚 Parte Teórica
 A base teórica pra você deixar de ser apenas um "apertador de botão".
