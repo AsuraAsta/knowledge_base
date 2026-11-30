@@ -23,6 +23,7 @@ Aqui entram as pedreiras da sua infraestrutura.
 
 ## 🧠 Aprendizados e Prática
 Aqui é a mão na massa no terminal.
+- [[Como formatar e montar um disco no linux]]
 - [[Como criar um user e add perms]]
 - [[Como rodar VNC no Linux (Base debian)]]
 - [[Como instalar o Kitty]]
