@@ -84,10 +84,10 @@ ssh usuario@100.111.169.84
 
 ## 06. Comandos Úteis do Dia a Dia no Servidor
 
-|**Comando**|**O que faz**|
-|---|---|
-|`tailscale status`|Lista todos os dispositivos da sua rede, seus IPs `100.x.y.z` e se estão online ou offline.|
-|`tailscale ip -4`|Mostra apenas o IPv4 do Tailscale da máquina atual.|
-|`sudo tailscale down`|Desconecta o servidor da Tailnet temporariamente sem desinstalar nada.|
-|`sudo tailscale up`|Reconecta o servidor à Tailnet.|
-|`sudo systemctl status tailscaled`|Verifica se o serviço de fundo do Tailscale está rodando saudável no Linux.|
+| **Comando**                        | **O que faz**                                                                               |
+| ---------------------------------- | ------------------------------------------------------------------------------------------- |
+| `tailscale status`                 | Lista todos os dispositivos da sua rede, seus IPs `100.x.y.z` e se estão online ou offline. |
+| `tailscale ip -4`                  | Mostra apenas o IPv4 do Tailscale da máquina atual.                                         |
+| `sudo tailscale down`              | Desconecta o servidor da Tailnet temporariamente sem desinstalar nada.                      |
+| `sudo tailscale up`                | Reconecta o servidor à Tailnet.                                                             |
+| `sudo systemctl status tailscaled` | Verifica se o serviço de fundo do Tailscale está rodando saudável no Linux.                 |
