@@ -8,6 +8,7 @@ Aqui meus estudos sobre linux
 
 ## 🛠️ Config e Implementações Servidor
 Aqui entram as pedreiras da sua infraestrutura.
+- [[Servidor - Instalando e configurando o Tailscale]]
 - [[Servidor - Blindando o SSH no Linux]]
 - [[Servidor - Adicionando novas chaves SSH em novos dispositivos]]
 - [[Servidor - Apagando e Configurando Portas em um servidor Linux]]
