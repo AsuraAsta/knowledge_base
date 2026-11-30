@@ -16,8 +16,8 @@ Aqui entram as pedreiras da sua infraestrutura.
 Aqui é a mão na massa no terminal.
 - [[Como criar um user e add perms]]
 - [[Como rodar VNC no Linux (Base debian)]]
-- [[Como instalar Git e Clonar Repositórios no Linux]]
 - [[Como instalar o Kitty]]
+- [[Configurando a aparência do Kitty]]
 - [[Monitoramento de Saúde de Discos (Linux Mint)]]
 - [[Instalação e Uso do Cockpit no (Base Debian)]]
 - [[Como Instalar SSH]]

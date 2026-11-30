@@ -1,0 +1,2 @@
+- [[Configurando o Fastfetc e colocando imagem no terminal]]
+- [[Configurando o aparência do kitty]]
