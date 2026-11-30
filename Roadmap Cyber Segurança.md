@@ -69,6 +69,7 @@
 - **2.2.6 Localização e Leitura de Logs:** Aprenda a auditar `/var/log/auth.log` (autenticações e SSH), `/var/log/syslog`, logs de servidores web e `dmesg` (mensagens do kernel).
 - **2.2.7 Fundamentos de Bash Scripting:** Crie rotinas simples combinando comandos do shell, variáveis, argumentos (`$1`), estruturas de decisão e execução via `chmod +x`.
 - **2.2.8 Firewall no Linux (`ufw`, `iptables` e `nftables`):** Entenda cadeias (`INPUT`, `OUTPUT`, `FORWARD`), políticas padrão (_default deny_) e crie regras filtrando tráfego por IP, porta e estado da conexão.
+- **Gerenciamento de Pacotes e Discos no Linux:** Inclua **`apt`/`pacman`**, **`df -h`, `du -sh`, `lsblk` e `mount`** (para você não formatar o SSD errado de novo quando for montar partição no Mint).
 
 ## 🪟 2.3 Windows em Ambiente Corporativo
 

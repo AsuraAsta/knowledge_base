@@ -1,8 +1,7 @@
 # 🧠 Hub Central de Estudos
 
-## 🐧 Roadmap estudos em cyber segurança 
+## 🐧 Roadmap estudos
 - [[Roadmap Cyber Segurança]]
-
 
 ## 🐧 Infraestrutura & Core 
 - [[Linux]]
@@ -18,4 +17,3 @@
 
 ## 🛠️ Ferramentas de Base
 - [[Git e Versionamento]]
-- [[CLI e Terminal]]

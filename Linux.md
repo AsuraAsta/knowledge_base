@@ -1,5 +1,11 @@
 # 🐧 MOC Linux
 
+## 📚  Estudo Sobre Linux
+Aqui meus estudos sobre linux
+- [[Shell, Kernel, Terminal]]
+- [[Comandos LINUX]]
+- [[Fundamentos do Terminal e Shell]]
+
 ## 🛠️ Config e Implementações Servidor
 Aqui entram as pedreiras da sua infraestrutura.
 - [[Servidor - Blindando o SSH no Linux]]
@@ -17,16 +23,19 @@ Aqui é a mão na massa no terminal.
 - [[Como criar um user e add perms]]
 - [[Como rodar VNC no Linux (Base debian)]]
 - [[Como instalar o Kitty]]
-- [[Configurando a aparência do Kitty]]
 - [[Monitoramento de Saúde de Discos (Linux Mint)]]
 - [[Instalação e Uso do Cockpit no (Base Debian)]]
 - [[Como Instalar SSH]]
 - [[Particionamento de disco no linux ]]
-- [[Migração de Display Manager com LY ]]
-- [[Instalando e configurando o ROFI]]
-- [[Instalando o ly]]
 
-## 📚 Parte Teórica
-A base teórica pra você deixar de ser apenas um "apertador de botão".
-- [[Comandos LINUX]]
-- [[Shell, Kernel, Terminal]]
+
+## 🧠 Configuração  Aparência 
+Aqui configurações de aparência no linux 
+
+- [[Configurando a aparência do Kitty]]
+- [[Configurando o Fastfetc e colocando imagem no terminal]]
+- [[Migração de Display Manager com LY]]
+- [[Instalando o ly]]
+- [[Instalando e configurando o ROFI]]
+
+

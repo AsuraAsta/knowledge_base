@@ -1,5 +1,6 @@
 {
-  "cssTheme": "Material Gruvbox",
+  "cssTheme": "Ecu Dot",
   "showRibbon": true,
-  "nativeMenus": false
+  "nativeMenus": false,
+  "showViewHeader": true
 }
