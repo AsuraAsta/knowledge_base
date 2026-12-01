@@ -46,7 +46,7 @@
             }
           }
         ],
-        "currentTab": 2
+        "currentTab": 1
       }
     ],
     "direction": "vertical"
@@ -226,15 +226,15 @@
       "audio-recorder:Começar/parar a gravação de áudio": false
     }
   },
-  "active": "3446f6f8fd45e39a",
+  "active": "04ced90da2e19627",
   "lastOpenFiles": [
+    "Como formatar e montar um disco no linux.md",
     "Linux.md",
     "01 - Estudos/MOC - Hub de Estudos.md.md",
     "SQL.md",
     "Redes de Computadores.md",
     "Como criar um user e add perms.md",
     "Servidor - Instalando e configurando o Tailscale.md",
-    "Como formatar e montar um disco no linux.md",
     "Servidor - Instalando o UFW e trancando portas de fora.md",
     "Servidor - Travando o SSH pelo TailsCale.md",
     "Servidor - Blindando o SSH no Linux.md",
